@@ -94,3 +94,15 @@ usage: qmb [-h] [OPTIONS] INT
 这里naqs是网络名字，这里没有设计好，即使只是想看model的参数介绍，也需要申明一下网络，我懒得改。
 
 这个ising模型名字也没起好，其实是一个一维的chain，相互作用为 $H = X Sx + Y Sy + Z Sz + XX Sx Sx + YY Sy Sy + ZZ Sz Sz$ ，当其他值都取默认的0， ZZ取1的时候就是ising模型了。
+
+这个ising模型定义在 `/qmb/ising.py` 。 物理模型的定义里调用了c++写的扩展（比如ising模型调用了`_ising.cpp`实现的扩展），这个扩展用于对于给定的一群构型 $s$ ，搜索相关的$s'$ 和对应的 $<s|H|s'>$ ，这个在一些模型，特别是量子化学模型中，通常是热点，所以我用c++实现的。如果希望自己实现一个模型的话，需要自己实现一下。
+
+## 网络
+
+网络通过一个 NETWORK 参数 和若干个 -N 参数定义。
+naqs 实现在 `/qmb/naqs.py` ，参数说明可以通过 `qmb vmc ising naqs -N-h` 获得naqs相关的参数说明。
+
+我还实现了一下transformers，但是并没有测试，且只能给openfermion模型使用，实现在 `/qmb/attention.py` 。
+如果需要给ising类模型使用，需要在ising.py中定义一个attention函数作为入口。
+同时`attention.py` 中实现的网络是针对自旋1/2的费米子的（自带限制上下自旋的数目），如果要给ising类模型使用，需要修改。
+作为例子，naqs.py中我实现了两个类，一个是给openfermion用的WaveFunction，一个是给ising用的WaveFunctionNormal 。
