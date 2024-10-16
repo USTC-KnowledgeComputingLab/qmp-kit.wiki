@@ -12,7 +12,9 @@ The project is under developments and the documents are empty currently, so I ad
 
 # 使用
 
-安装后，会安装一个可执行程序 `qmb` 于 PATH 中，可以直接运行，（这个命令行界面是tyro实现的，强烈安利！）。
+安装后，会安装一个可执行程序 `qmb` 于 PATH 中，可以直接运行，（这个命令行界面是tyro实现的，强烈安利！）。这个脚本的代码在 `/qmb/__main__.py` 。
+
+## 运行 VMC
 
 为了运行VMC，可以通过 `qmb vmc ...` 实现，具体可以看 `qmb vmc --help` ，结果如下
 ```
@@ -58,3 +60,37 @@ usage: qmb vmc [-h] [VMC OPTIONS] MODEL NETWORK
 ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
+这个代码在 `/qmb/vmc.py` 。
+
+## 设置物理模型
+
+物理模型由一个 MODEL 参数和若干 -P 参数设置，MODEL目前只有三种 “openfermion”， “openfermion_operator” 和 "ising"， 见
+```
+model_dict = {
+    "openfermion": openfermion.Model,
+    "openfermion_operator": openfermion_operator.Model,
+    "ising": ising.Model,
+}
+```
+于 `/qmb/common.py` 。
+
+-P 为传给 MODEL的参数， 为了查看具体的MODEL参数，可以运行 `qmb vmc ising naqs -P-h` 得到：
+```
+usage: qmb [-h] [OPTIONS] INT
+
+╭─ positional arguments ───────────────────────────────────────────╮
+│ INT                     The length of the ising chain (required) │
+╰──────────────────────────────────────────────────────────────────╯
+╭─ options ────────────────────────────────────────────────────────╮
+│ -h, --help              show this help message and exit          │
+│ --X FLOAT, -x FLOAT     The coefficient of X (default: 0)        │
+│ --Y FLOAT, -y FLOAT     The coefficient of Y (default: 0)        │
+│ --Z FLOAT, -z FLOAT     The coefficient of Z (default: 0)        │
+│ --XX FLOAT, -X FLOAT    The coefficient of XX (default: 0)       │
+│ --YY FLOAT, -Y FLOAT    The coefficient of YY (default: 0)       │
+│ --ZZ FLOAT, -Z FLOAT    The coefficient of ZZ (default: 0)       │
+╰──────────────────────────────────────────────────────────────────╯
+```
+这里naqs是网络名字，这里没有设计好，即使只是想看model的参数介绍，也需要申明一下网络，我懒得改。
+
+这个ising模型名字也没起好，其实是一个一维的chain，相互作用为 $H = X Sx + Y Sy + Z Sz + XX Sx Sx + YY Sy Sy + ZZ Sz Sz$ ，当其他值都取默认的0， ZZ取1的时候就是ising模型了。
